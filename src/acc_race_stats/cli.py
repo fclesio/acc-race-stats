@@ -508,7 +508,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--list needs a path or --ftp")
     try:
         a.output = a.output or default_output()
-        if interactive and not a.list:
+        filtered = bool(config.server and (a.track or a.date))  # the server is known and the event is chosen
+        if interactive and not a.list and not filtered:
             folders = guided(a, config)
         else:
             a.lang = a.lang or DEFAULT_LANGUAGE

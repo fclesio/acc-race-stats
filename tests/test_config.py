@@ -75,6 +75,16 @@ def test_guided_run_with_the_server_in_the_file_asks_nothing_about_it(ftp, fast,
     assert [p.name for p in (tmp_path / "out").iterdir()] == ["2026-03-15-2140-monza-race"]
 
 
+@pytest.mark.parametrize("option", [["--track", "monza"], ["--date", "15/03/2026"]])
+def test_filters_with_the_server_in_the_file_ask_nothing(ftp, fast, tmp_path, monkeypatch, option):
+    path = tmp_path / "c.toml"
+    path.write_text(f'[server]\naddress = "127.0.0.1:{ftp.port}"\nuser = "me"\npassword = "secret"\n')
+    path.chmod(0o600)
+    monkeypatch.setattr("builtins.input", lambda question: pytest.fail(f"asked: {question}"))
+    cli.main(["--config", str(path), "--output", str(tmp_path / "out"), *option])
+    assert [p.name for p in (tmp_path / "out").iterdir()] == ["2026-03-15-2140-monza-race"]
+
+
 def test_a_file_with_a_password_is_made_private(tmp_path):
     path = tmp_path / "c.toml"
     path.write_text("")

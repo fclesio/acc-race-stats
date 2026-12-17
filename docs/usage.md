@@ -30,12 +30,13 @@ Pass options to the guided run, or skip the questions with a path, `--ftp` or `-
 | `--demo` | an invented race weekend |
 
 The password is asked, or read from the environment variable `ACC_FTP_PASSWORD` or from the
-[settings file](#settings-file). With a server in the settings file, `--list` and the filters below work without
-`--ftp`.
+[settings file](#settings-file). With a server in the settings file, `--list`, `--track` and `--date` work without
+`--ftp` and without the questions: `./run.sh --date 24/11` draws the race of that day.
 
 ### Which session
 
-These filters apply without the questions, except `--min-cars`, which is only for the questions.
+These filters apply with a path, `--ftp`, `--demo` or, for `--track` and `--date`, a server in the settings file.
+`--min-cars` is only for the questions.
 
 | Option | What it does |
 |---|---|

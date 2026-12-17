@@ -98,6 +98,9 @@ PORTUGUESE = {
     "{path}: every line needs 'position' (a number) and 'driver'": "{path}: toda linha precisa de 'position' (um número) e 'driver'",
     "{path}: position {position} or driver {driver} is repeated": "{path}: a posição {position} ou o piloto {driver} está repetido",
     "{name}: lap 1 in the file was wrong and was rebuilt": "{name}: a volta 1 estava errada no arquivo e foi reconstruída",
+    "lap 1 was wrong in the file for {n} cars and was rebuilt": (
+        "a volta 1 estava errada no arquivo para {n} carros e foi reconstruída"
+    ),
     "No driver completed a lap in this session": "Nenhum piloto completou uma volta nesta sessão",
     "grid: not found in the race: {names}": "grid: não encontrados na corrida: {names}",
     "Settings from {path}": "Configurações de {path}",

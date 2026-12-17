@@ -25,6 +25,24 @@ def post_race_seconds(data: dict[str, Any]) -> dict[int, int]:
     return extra
 
 
+def agreeing(by_car: dict[int, list[tuple[int, int]]], offsets: dict[int, int], share: float = 0.9) -> set[int]:
+    """Cars whose clock with these offsets keeps the crossing order with the other cars in nearly every lap."""
+    cars = set(by_car)
+    for _ in range(2):  # the second pass no longer compares with the cars that were left out
+        crossings = []
+        for car in cars:
+            clock = list(accumulate((time for _, time in by_car[car]), initial=offsets[car]))[1:]
+            crossings += [(index, time, car) for (index, _), time in zip(by_car[car], clock, strict=True)]
+        crossings.sort()
+        good = dict.fromkeys(cars, 0)
+        for at, (_, time, car) in enumerate(crossings):
+            before = at == 0 or crossings[at - 1][1] <= time + TOLERANCE
+            after = at == len(crossings) - 1 or time <= crossings[at + 1][1] + TOLERANCE
+            good[car] += before and after
+        cars = {car for car in cars if good[car] >= share * len(by_car[car])}
+    return cars
+
+
 def start_offsets(data: dict[str, Any]) -> dict[int, int]:
     """carId -> milliseconds to add to the first lap."""
     laps = data.get("laps") or []
@@ -39,6 +57,10 @@ def start_offsets(data: dict[str, Any]) -> dict[int, int]:
         penalty = extra.get(car, 0) * 1000
         raw[car] = offset - penalty if penalty and offset >= penalty else offset
     trusted = {car: value for car, value in raw.items() if 0 <= value <= MAX_START_OFFSET}
+    if len(trusted) < max(2, len(by_car) / 2):
+        # every first lap is wrong (the clock of lap 1 started before the green light): trust the totals of the
+        # cars whose clock, rebuilt from the total, keeps the order in which the cars crossed the line
+        trusted = {car: raw[car] for car in agreeing(by_car, raw)}
     if len(trusted) < max(2, len(by_car) / 2):
         return dict.fromkeys(by_car, 0)
 

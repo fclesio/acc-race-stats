@@ -113,6 +113,7 @@ class Race:
         for lap in data.get("laps") or []:
             laps.setdefault(lap["carId"], []).append(lap)
         offsets = start_offsets(data) if is_race else {}
+        rebuilt: list[str] = []
         player_grid: dict[str, int] = {}
         if qualifying:
             for position, line in enumerate(qualifying.data["sessionResult"]["leaderBoardLines"], 1):
@@ -143,7 +144,7 @@ class Race:
                 offset = offsets.get(driver.car_id, 0)
                 driver.lap_times[0] += offset
                 if abs(offset) > 60_000:
-                    self.warnings.append(tr("{name}: lap 1 in the file was wrong and was rebuilt", name=driver.name))
+                    rebuilt.append(driver.name)
             clock = 0
             for time in driver.lap_times:
                 clock += time
@@ -162,6 +163,10 @@ class Race:
                 continue
             self.drivers.append(driver)
 
+        if len(rebuilt) > 3:
+            self.warnings.append(tr("lap 1 was wrong in the file for {n} cars and was rebuilt", n=len(rebuilt)))
+        else:
+            self.warnings += [tr("{name}: lap 1 in the file was wrong and was rebuilt", name=n) for n in rebuilt]
         if not self.drivers:
             raise ValueError(tr("No driver completed a lap in this session"))
         if unused_grid:

@@ -1,4 +1,5 @@
 import copy
+import dataclasses
 import json
 
 import pytest
@@ -37,6 +38,20 @@ def test_wrong_first_lap_is_rebuilt(weekend, known_total):
             if line["car"]["carId"] == car:
                 line["timing"]["totalTime"] += 200_000
     assert start_offsets(data)[car] + 1_500_000 == pytest.approx(before[car], abs=1 if known_total else 1_500)
+
+
+def test_every_first_lap_wrong_is_rebuilt_from_the_totals(weekend):
+    data = copy.deepcopy(weekend[2].data)
+    before = start_offsets(data)
+    added = {}
+    for lap in data["laps"]:  # the clock of lap 1 started minutes before the green light
+        if lap["carId"] not in added:
+            added[lap["carId"]] = 400_000 + 13_000 * len(added)
+            lap["laptime"] += added[lap["carId"]]
+    after = start_offsets(data)
+    assert {car: after[car] + extra for car, extra in added.items()} == before
+    race = Race(dataclasses.replace(weekend[2], data=data))
+    assert len([w for w in race.warnings if "lap 1" in w]) == 1
 
 
 def test_post_race_penalty_is_not_part_of_the_clock(weekend):

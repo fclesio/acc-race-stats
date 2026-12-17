@@ -20,7 +20,10 @@ For each car, `offset = total time − sum of the laps − penalties added after
   elapsed time of a car must fit between its neighbours in that list.
   - If the raw offset fits in at least 80% of the laps, the first lap was wrong and the total is right: it is used.
   - If it does not (a car that retired, for example), the offset is taken from the range the neighbours allow.
-- If fewer than half of the cars are trusted, no correction is made.
+- If fewer than half of the cars are trusted, every first lap may be wrong: in a league race the clock of lap 1 started
+  minutes before the green light for all cars. Then the cars whose clock, rebuilt from the total time, keeps the
+  crossing order with the others in at least 90% of their laps are trusted instead, and the rest goes on as above.
+- If fewer than half of the cars are trusted even so, no correction is made.
 
 The offset is added to lap 1. When it is larger than 60 s, the lap is reported as rebuilt.
 

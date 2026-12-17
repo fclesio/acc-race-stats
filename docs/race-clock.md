@@ -25,6 +25,7 @@ For each car, `offset = total time − sum of the laps − penalties added after
   crossing order with the others in at least 90% of their laps are trusted instead, and the rest goes on as above.
 - If fewer than half of the cars are trusted even so, no correction is made.
 
-The offset is added to lap 1. When it is larger than 60 s, the lap is reported as rebuilt.
+The offset is added to lap 1. When it is larger than 60 s, the lap is reported as rebuilt, and it no longer counts as a
+valid lap: its sectors and its time are as wrong as the file, so they are not the best lap or the best sectors.
 
 The code is in [`timing.py`](../src/acc_race_stats/timing.py).

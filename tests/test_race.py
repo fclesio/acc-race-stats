@@ -48,10 +48,16 @@ def test_every_first_lap_wrong_is_rebuilt_from_the_totals(weekend):
         if lap["carId"] not in added:
             added[lap["carId"]] = 400_000 + 13_000 * len(added)
             lap["laptime"] += added[lap["carId"]]
+            if len(added) == 1:  # the game can save that lap as the best one, with its sectors
+                data["sessionResult"]["leaderBoardLines"][0]["timing"]["bestLap"] = lap["laptime"]
+                lap["isValidForBest"] = True
+                lap["splits"][0] += added[lap["carId"]]
     after = start_offsets(data)
     assert {car: after[car] + extra for car, extra in added.items()} == before
     race = Race(dataclasses.replace(weekend[2], data=data))
     assert len([w for w in race.warnings if "lap 1" in w]) == 1
+    assert all(d.best is None or d.best < 400_000 for d in race.drivers)
+    assert all(d.ideal is None or d.ideal < 400_000 for d in race.drivers)
 
 
 def test_post_race_penalty_is_not_part_of_the_clock(weekend):

@@ -145,6 +145,10 @@ class Race:
                 driver.lap_times[0] += offset
                 if abs(offset) > 60_000:
                     rebuilt.append(driver.name)
+                    driver.valid[0] = False  # its sectors are as wrong as its time
+                    if driver.best == own[0]["laptime"]:  # the wrong lap 1 cannot be the best lap
+                        later = [t for t, ok in zip(driver.lap_times[1:], driver.valid[1:], strict=True) if ok]
+                        driver.best = min(later, default=None)
             clock = 0
             for time in driver.lap_times:
                 clock += time

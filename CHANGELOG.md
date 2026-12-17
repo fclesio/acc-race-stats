@@ -3,6 +3,18 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow
 [Semantic Versioning](https://semver.org).
 
+## [0.1.3] - 2026-12-17
+
+### Fixed
+
+- A race saved with every lap 1 minutes too long (the clock of lap 1 started before the green light) is rebuilt from
+  the total times: `04-gap-to-winner` dropped almost every car below its cut, and positions and gaps on every lap
+  were wrong. Many rebuilt laps are reported in one warning.
+- A rebuilt lap 1 no longer counts as the best lap or in the best sectors: a driver who retired on lap 1 showed a best
+  lap of 11 minutes and squeezed every bar of `15-sectors`.
+- `--track` and `--date` with a server in the settings file draw the session without the questions, as
+  `docs/usage.md` says.
+
 ## [0.1.2] - 2026-11-27
 
 ### Added
@@ -66,6 +78,7 @@ First version.
 - Driver list, starting grid and league name.
 - `make` on macOS and Linux, and `make.bat` on Windows.
 
+[0.1.3]: https://github.com/fclesio/acc-race-stats/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/fclesio/acc-race-stats/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/fclesio/acc-race-stats/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/fclesio/acc-race-stats/releases/tag/v0.1.0
